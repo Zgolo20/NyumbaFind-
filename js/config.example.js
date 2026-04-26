@@ -21,8 +21,8 @@ const SB_ANON   = 'YOUR_SUPABASE_ANON_KEY';     // eyJ... (from Supabase Setting
 const SB_BUCKET = 'listings';
 
 const CONFIG = {
-  MPAMBA_TILL: 'YOUR_MPAMBA_TILL_NUMBER',  // e.g. 202890654
-  ADMIN_WA:    'YOUR_WHATSAPP_NUMBER',     // e.g. 265123457890 (no + sign)
+  MPAMBA_TILL: 'YOUR_MPAMBA_TILL_NUMBER',  // e.g. 2024329
+  ADMIN_WA:    'YOUR_WHATSAPP_NUMBER',     // e.g. 265885159395 (no + sign)
   APP_VERSION: '1.0.0'
 };
 

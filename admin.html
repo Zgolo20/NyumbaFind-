@@ -328,8 +328,9 @@
 <div class="toast" id="toast"></div>
 
 <!-- ============================================================ JAVASCRIPT
-     Load order: supabase helpers → state → auth → data → actions → ui
+     Load order: config → supabase helpers → state → auth → data → actions → ui
 ============================================================ -->
+<script src="js/config.js"></script>        <!-- SB_URL, SB_ANON, CONFIG constants -->
 <script src="js/admin-supabase.js"></script>
 <script src="js/admin-state.js"></script>
 <script src="js/admin-auth.js"></script>
