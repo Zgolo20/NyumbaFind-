@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NyumbaFind Admin — Supabase</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Admin stylesheet (self-contained dark theme) -->
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ============================================================ LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Nyumba<span>Find</span></div>
+    <p class="login-sub">Admin Console · Supabase Edition</p>
+    <div class="lf"><label>Admin Email</label><input type="email" id="login-email" placeholder="admin@nyumbafind.com" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <div class="lf"><label>Password</label><input type="password" id="login-pass" placeholder="Admin password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <button class="login-btn" onclick="adminLogin()" id="login-btn">Sign In →</button>
+    <div class="login-err" id="login-err"></div>
+    <p class="login-note">Supabase Authentication · Admin access only</p>
+  </div>
+</div>
+
+<!-- ============================================================ SHELL -->
+<div class="shell" id="shell">
+  <aside class="sidebar">
+    <div class="sb-logo"><h1>Nyumba<span>Find</span></h1><p>Admin · Supabase v3</p></div>
+    <nav class="sb-nav">
+      <div class="ns">Overview</div>
+      <div class="ni active" onclick="showTab('dashboard',this)"><span class="ico">📊</span><span>Dashboard</span></div>
+      <div class="ni" onclick="showTab('alerts',this)"><span class="ico">🔔</span><span>Alerts</span><span class="nb gold" id="alert-nb">0</span></div>
+      <div class="ns">People</div>
+      <div class="ni" onclick="showTab('tenants',this)"><span class="ico">🔍</span><span>Tenants</span><span class="nb" id="tenant-nb">—</span></div>
+      <div class="ni" onclick="showTab('agents',this)"><span class="ico">🏢</span><span>Agents</span><span class="nb" id="agent-nb">—</span></div>
+      <div class="ns">Content</div>
+      <div class="ni" onclick="showTab('listings',this)"><span class="ico">🏠</span><span>Listings</span><span class="nb gold" id="listing-nb">—</span></div>
+      <div class="ni" onclick="showTab('payments',this)"><span class="ico">💳</span><span>Payments</span></div>
+      <div class="ns">Tools</div>
+      <div class="ni" onclick="showTab('wa-centre',this)"><span class="ico">📲</span><span>WA Centre</span></div>
+      <div class="ni" onclick="showTab('risk',this)"><span class="ico">⚠️</span><span>Risk Panel</span></div>
+    </nav>
+    <div class="sb-footer"><span class="online-dot"></span><span id="sb-time"></span> · Supabase</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-l"><h2 id="page-title">Dashboard</h2><p id="page-sub">Loading…</p></div>
+      <div class="topbar-r">
+        <div class="sb-status"><div class="sb-dot"></div>Supabase</div>
+        <button class="tb ghost" onclick="refreshAll()">🔄 Refresh</button>
+        <button class="tb wa" onclick="openM('broadcastM')">📲 Broadcast</button>
+        <button class="tb primary" onclick="openM('addTenantM')">+ Add Tenant</button>
+        <button class="tb danger" onclick="adminSignOut()">Sign Out</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="tab-pane active" id="tab-dashboard">
+        <div class="stat-grid">
+          <div class="sc sky"><div class="sc-lbl">Total Revenue</div><div class="sc-val" id="s-rev">—</div><div class="sc-sub">all time</div></div>
+          <div class="sc moss"><div class="sc-lbl">Active Tenants</div><div class="sc-val" id="s-ten">—</div><div class="sc-sub" id="s-ten-sub">loading…</div></div>
+          <div class="sc info"><div class="sc-lbl">Active Agents</div><div class="sc-val" id="s-ag">—</div><div class="sc-sub" id="s-ag-sub">loading…</div></div>
+          <div class="sc gold"><div class="sc-lbl">Live Listings</div><div class="sc-val" id="s-lst">—</div><div class="sc-sub" id="s-lst-sub">loading…</div></div>
+        </div>
+        <div class="dash-grid wide">
+          <div class="panel"><div class="ph"><div><h3>Monthly Revenue</h3><p>Last 6 months (MK)</p></div></div><div class="pb"><div class="rev-bars" id="rev-chart"></div><div class="rev-lbls" id="rev-lbls"></div></div></div>
+          <div class="panel"><div class="ph"><div><h3>Plan Breakdown</h3><p>All subscriptions</p></div></div><div class="pb" id="plan-breakdown"><div class="loading-wrap" style="padding:20px"><div class="spinner"></div></div></div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="panel"><div class="ph"><div><h3>Expiring Soon</h3><p>Next 14 days</p></div></div><div class="pb" id="expiry-panel"><div class="loading-wrap" style="padding:20px"><div class="spinner"></div></div></div></div>
+          <div class="panel"><div class="ph"><div><h3>Pending Listings</h3><p>Awaiting approval</p></div></div><div class="pb" id="pending-panel"><div class="loading-wrap" style="padding:20px"><div class="spinner"></div></div></div></div>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="tab-pane" id="tab-alerts">
+        <div class="loading-wrap" id="alerts-loading"><div class="spinner"></div><p>Building alerts…</p></div>
+        <div id="alerts-list" style="display:none"></div>
+      </div>
+
+      <!-- TENANTS -->
+      <div class="tab-pane" id="tab-tenants">
+        <div class="search-bar">
+          <div class="si-wrap"><span class="si-icon">🔍</span><input type="text" placeholder="Search tenants…" oninput="filterTbl('t-tbody',this.value)"></div>
+          <select class="f-sel" onchange="filterTblCol('t-tbody',3,this.value)"><option value="">All Plans</option><option>free</option><option>basic</option><option>premium</option><option>family</option></select>
+          <select class="f-sel" onchange="filterTblCol('t-tbody',8,this.value)"><option value="">All Status</option><option>active</option><option>suspended</option></select>
+          <button class="tb primary" onclick="openM('addTenantM')" style="padding:8px 13px;font-size:12px">+ Add</button>
+        </div>
+        <div class="panel">
+          <div class="loading-wrap" id="t-loading"><div class="spinner"></div><p>Loading…</p></div>
+          <div class="tbl-wrap" id="t-tbl-wrap" style="display:none">
+            <table><thead><tr><th>ID</th><th>Name</th><th>WhatsApp</th><th>Plan</th><th>Email</th><th>Expiry</th><th>Created</th><th>Mpamba Ref</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="t-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENTS -->
+      <div class="tab-pane" id="tab-agents">
+        <div class="search-bar">
+          <div class="si-wrap"><span class="si-icon">🔍</span><input type="text" placeholder="Search agents…" oninput="filterTbl('a-tbody',this.value)"></div>
+          <select class="f-sel" onchange="filterTblCol('a-tbody',4,this.value)"><option value="">All Plans</option><option>trial</option><option>starter</option><option>pro</option><option>agency</option></select>
+          <select class="f-sel" onchange="filterTblCol('a-tbody',9,this.value)"><option value="">All Status</option><option>trial</option><option>active</option><option>expired</option><option>suspended</option></select>
+          <button class="tb primary" onclick="openM('addAgentM')" style="padding:8px 13px;font-size:12px">+ Add</button>
+        </div>
+        <div class="panel">
+          <div class="loading-wrap" id="a-loading"><div class="spinner"></div><p>Loading…</p></div>
+          <div class="tbl-wrap" id="a-tbl-wrap" style="display:none">
+            <table><thead><tr><th>ID</th><th>Name</th><th>WhatsApp</th><th>NRC</th><th>Plan</th><th>Listings</th><th>Expiry</th><th>NRC Ver.</th><th>Response</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="a-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTINGS -->
+      <div class="tab-pane" id="tab-listings">
+        <div class="search-bar">
+          <div class="si-wrap"><span class="si-icon">🔍</span><input type="text" placeholder="Search listings…" oninput="filterTbl('l-tbody',this.value)"></div>
+          <select class="f-sel" onchange="filterTblByStatus('l-tbody',this.value)"><option value="">All Status</option><option value="Pending Review">Pending Review</option><option value="Live">Live</option><option value="Expired">Expired</option><option value="Rejected">Rejected</option></select>
+        </div>
+        <div class="panel">
+          <div class="loading-wrap" id="l-loading"><div class="spinner"></div><p>Loading…</p></div>
+          <div class="tbl-wrap" id="l-tbl-wrap" style="display:none">
+            <table><thead><tr><th>ID</th><th>Agent</th><th>Area</th><th>Beds</th><th>Rent</th><th>Features</th><th>Days Left</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="l-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="tab-pane" id="tab-payments">
+        <div class="search-bar">
+          <div class="si-wrap"><span class="si-icon">🔍</span><input type="text" placeholder="Search payments…" oninput="filterTbl('p-tbody',this.value)"></div>
+          <button class="tb primary" onclick="openM('addPaymentM')" style="padding:8px 13px;font-size:12px">+ Log Payment</button>
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+          <div class="sc sky"><div class="sc-lbl">Total Revenue</div><div class="sc-val" id="p-total">—</div></div>
+          <div class="sc moss"><div class="sc-lbl">This Month</div><div class="sc-val" id="p-month">—</div></div>
+          <div class="sc gold"><div class="sc-lbl">Transactions</div><div class="sc-val" id="p-count">—</div></div>
+        </div>
+        <div class="panel">
+          <div class="loading-wrap" id="p-loading"><div class="spinner"></div><p>Loading…</p></div>
+          <div class="tbl-wrap" id="p-tbl-wrap" style="display:none">
+            <table><thead><tr><th>Date</th><th>From</th><th>Phone</th><th>Amount</th><th>Plan</th><th>Reference</th><th>Confirmed</th><th>Actions</th></tr></thead>
+            <tbody id="p-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WA CENTRE -->
+      <div class="tab-pane" id="tab-wa-centre">
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="ph"><h3>📲 Send Message</h3></div>
+            <div class="pb">
+              <div class="mfg"><label>Recipient Type</label>
+                <select id="wa-type" onchange="updateWANum()">
+                  <option value="single">Single Person</option>
+                  <option value="all-tenants">All Active Tenants</option>
+                  <option value="premium-tenants">Premium Tenants Only</option>
+                  <option value="expiring-tenants">Expiring Tenants (≤5 days)</option>
+                  <option value="all-agents">All Active Agents</option>
+                  <option value="trial-agents">Trial Agents</option>
+                  <option value="expiring-agents">Expiring Agents (≤10 days)</option>
+                </select>
+              </div>
+              <div class="mfg" id="wa-num-wrap"><label>WhatsApp Number</label><input type="text" id="wa-num" placeholder="265991234567"></div>
+              <div class="mfg"><label>Template</label>
+                <select id="wa-tmpl" onchange="loadTmpl()">
+                  <option value="">— Select template —</option>
+                  <option value="welcome-tenant">Welcome Tenant 🎉</option>
+                  <option value="welcome-agent">Welcome Agent 🏢</option>
+                  <option value="renewal-tenant">Tenant Renewal Reminder</option>
+                  <option value="renewal-agent">Agent Renewal Reminder</option>
+                  <option value="trial-warning">Trial Ending Warning</option>
+                  <option value="listing-approved">Listing Approved ✅</option>
+                  <option value="listing-rejected">Listing Rejected ❌</option>
+                  <option value="monthly-report">Monthly Agent Report</option>
+                  <option value="premium-activated">Premium Activated ⭐</option>
+                  <option value="payment-confirmed">Payment Confirmed 💳</option>
+                  <option value="ghost-warning">Ghost Agent Warning 👻</option>
+                  <option value="nrc-reminder">NRC Submission Reminder 🪪</option>
+                  <option value="plan-activated">Plan Activated 🚀</option>
+                </select>
+              </div>
+              <div class="mfg"><label>Message</label><textarea id="wa-msg" rows="8" placeholder="Type or select a template…" oninput="updatePreview()"></textarea></div>
+              <div class="wa-preview"><div class="wa-bubble" id="wa-preview">Your message will appear here…</div><div class="wa-time">Today · Just now · ✓✓</div></div>
+              <button class="tb wa" style="width:100%;justify-content:center;padding:12px" onclick="sendWA()">📲 Open in WhatsApp</button>
+            </div>
+          </div>
+          <div class="panel"><div class="ph"><h3>📋 Templates</h3><p>Click to load</p></div><div class="pb" id="tmpl-list" style="max-height:520px;overflow-y:auto"></div></div>
+        </div>
+      </div>
+
+      <!-- RISK PANEL -->
+      <div class="tab-pane" id="tab-risk">
+        <div class="dash-grid">
+          <div class="panel"><div class="ph"><h3>🚨 Risk Flags</h3></div><div class="pb" id="risk-flags"><div class="loading-wrap" style="padding:20px"><div class="spinner"></div></div></div></div>
+          <div class="panel"><div class="ph"><h3>👻 Ghost Agents</h3><p>No response / no listings</p></div><div class="pb" id="ghost-agents"><div class="loading-wrap" style="padding:20px"><div class="spinner"></div></div></div></div>
+        </div>
+        <div class="panel"><div class="ph"><h3>📋 Weekly Manual Checks</h3></div>
+          <div class="pb">
+            <div class="alert-item info"><div class="alert-icon">📈</div><div class="alert-body"><h4>Price fraud check</h4><p>Filter Listings by area. Flag rents 30%+ above similar listings.</p></div></div>
+            <div class="alert-item info"><div class="alert-icon">🔁</div><div class="alert-body"><h4>Duplicate listings</h4><p>Filter by area + beds to spot near-identical listings from same agent.</p></div></div>
+            <div class="alert-item warning"><div class="alert-icon">💳</div><div class="alert-body"><h4>Unconfirmed Mpamba payments</h4><p>Cross-check Payments tab against your Mpamba app daily.</p></div></div>
+            <div class="alert-item warning"><div class="alert-icon">🪪</div><div class="alert-body"><h4>NRC verification backlog</h4><p>Agents tab → filter NRC = No → send NRC Reminder template.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ============================================================ MODALS -->
+<div class="modal-overlay" id="addTenantM" onclick="if(event.target===this)closeM('addTenantM')">
+  <div class="modal-box">
+    <div class="mh"><h3>Add / Update Tenant</h3><div class="mc-btn" onclick="closeM('addTenantM')">✕</div></div>
+    <div class="mb">
+      <div style="font-size:11px;color:var(--sub);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:14px">💡 Tenants register via the app. Use this to activate subscriptions after Mpamba payment.</div>
+      <div class="mfg"><label>User ID (Supabase tenants table)</label><input type="text" id="nt-uid" placeholder="Paste UUID from Supabase dashboard"><small>Supabase → Table Editor → tenants → id column</small></div>
+      <div class="mfg-row">
+        <div class="mfg"><label>Plan</label><select id="nt-plan"><option value="free">Free</option><option value="basic">Basic K300/mo</option><option value="premium">Premium K700/mo</option><option value="family">Family K1,000/mo</option></select></div>
+        <div class="mfg"><label>Plan Expiry</label><input type="date" id="nt-expiry"></div>
+      </div>
+      <div class="mfg"><label>Mpamba Reference</label><input type="text" id="nt-ref" placeholder="Phone number used for payment"></div>
+    </div>
+    <div class="mf"><button class="tb ghost" onclick="closeM('addTenantM')">Cancel</button><button class="tb primary" onclick="activateTenantPlan()">Activate Plan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addAgentM" onclick="if(event.target===this)closeM('addAgentM')">
+  <div class="modal-box">
+    <div class="mh"><h3>Update Agent Plan</h3><div class="mc-btn" onclick="closeM('addAgentM')">✕</div></div>
+    <div class="mb">
+      <div style="font-size:11px;color:var(--sub);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:14px">💡 Activate paid plan after receiving Mpamba payment.</div>
+      <div class="mfg"><label>User ID (Supabase agents table)</label><input type="text" id="na-uid" placeholder="Paste UUID from Supabase dashboard"><small>Supabase → Table Editor → agents → id column</small></div>
+      <div class="mfg-row">
+        <div class="mfg"><label>Plan</label><select id="na-plan"><option value="trial">Trial</option><option value="starter">Starter K1,500/mo</option><option value="pro">Pro K4,000/mo</option><option value="agency">Agency K10,000/mo</option></select></div>
+        <div class="mfg"><label>Plan Expiry</label><input type="date" id="na-expiry"></div>
+      </div>
+      <div class="mfg-row">
+        <div class="mfg"><label>NRC Verified</label><select id="na-nrc-v"><option value="No">Not Verified</option><option value="Yes">Verified ✓</option></select></div>
+        <div class="mfg"><label>Status</label><select id="na-status"><option value="trial">Trial</option><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="mf"><button class="tb ghost" onclick="closeM('addAgentM')">Cancel</button><button class="tb primary" onclick="activateAgentPlan()">Activate Plan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addPaymentM" onclick="if(event.target===this)closeM('addPaymentM')">
+  <div class="modal-box">
+    <div class="mh"><h3>Log Mpamba Payment</h3><div class="mc-btn" onclick="closeM('addPaymentM')">✕</div></div>
+    <div class="mb">
+      <div class="mfg-row">
+        <div class="mfg"><label>From (Name) *</label><input type="text" id="np-name" placeholder="John Banda"></div>
+        <div class="mfg"><label>Phone *</label><input type="text" id="np-phone" placeholder="0991234567"></div>
+      </div>
+      <div class="mfg-row">
+        <div class="mfg"><label>Amount (MK) *</label><input type="number" id="np-amount" placeholder="4000"></div>
+        <div class="mfg"><label>Date</label><input type="date" id="np-date"></div>
+      </div>
+      <div class="mfg-row">
+        <div class="mfg"><label>Plan Paid For</label>
+          <select id="np-plan">
+            <option value="Basic K300">Tenant Basic — K300/mo</option>
+            <option value="Premium K700">Tenant Premium — K700/mo</option>
+            <option value="Family K1000">Tenant Family — K1,000/mo</option>
+            <option value="Starter K1500">Agent Starter — K1,500/mo</option>
+            <option value="Pro K4000">Agent Pro — K4,000/mo</option>
+            <option value="Agency K10000">Agent Agency — K10,000/mo</option>
+          </select>
+        </div>
+        <div class="mfg"><label>Mpamba Reference</label><input type="text" id="np-ref" placeholder="Phone number used"></div>
+      </div>
+      <div class="mfg"><label>Notes</label><textarea id="np-notes" rows="2" placeholder="Any notes…"></textarea></div>
+    </div>
+    <div class="mf"><button class="tb ghost" onclick="closeM('addPaymentM')">Cancel</button><button class="tb primary" onclick="savePayment()" id="save-payment-btn">Log Payment</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="broadcastM" onclick="if(event.target===this)closeM('broadcastM')">
+  <div class="modal-box">
+    <div class="mh"><h3>📲 WA Broadcast</h3><div class="mc-btn" onclick="closeM('broadcastM')">✕</div></div>
+    <div class="mb">
+      <div class="mfg"><label>Send To</label>
+        <select id="bc-type"><option value="all-tenants">All Active Tenants</option><option value="premium-tenants">Premium Tenants</option><option value="all-agents">All Active Agents</option><option value="trial-agents">Trial Agents</option></select>
+      </div>
+      <div class="mfg"><label>Message</label><textarea id="bc-msg" rows="5" placeholder="Type broadcast message…" oninput="document.getElementById('bc-preview').textContent=this.value||'Preview…'"></textarea></div>
+      <div class="wa-preview"><div class="wa-bubble" id="bc-preview">Preview…</div><div class="wa-time">Today · Just now · ✓✓</div></div>
+      <p style="font-size:11px;color:var(--sub);margin-top:8px">💡 Use WhatsApp Business Broadcast Lists to send to multiple recipients.</p>
+    </div>
+    <div class="mf"><button class="tb ghost" onclick="closeM('broadcastM')">Cancel</button><button class="tb wa" onclick="sendBroadcast()">📲 Send</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="updateListingM" onclick="if(event.target===this)closeM('updateListingM')">
+  <div class="modal-box">
+    <div class="mh"><h3>Update Listing</h3><div class="mc-btn" onclick="closeM('updateListingM')">✕</div></div>
+    <div class="mb">
+      <div class="mfg"><label>Listing ID</label><input type="text" id="ul-id" readonly style="opacity:.5;cursor:not-allowed"></div>
+      <div class="mfg"><label>Status</label>
+        <select id="ul-status"><option value="Live">✅ Live</option><option value="Pending Review">⏳ Pending Review</option><option value="Hidden">👁 Hidden</option><option value="Rejected">❌ Rejected</option><option value="Expired">⏱ Expired</option></select>
+      </div>
+      <div class="mfg"><label>Featured</label><select id="ul-featured"><option value="No">No — standard</option><option value="Yes">Yes 🔥 — top of results</option></select></div>
+      <div class="mfg">
+        <label>Upload Photo</label>
+        <div style="border:2px dashed var(--border2);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;background:var(--surface2)" onclick="document.getElementById('ul-file-input').click()">
+          <div style="font-size:11px;color:var(--sub);margin-bottom:6px" id="ul-photo-lbl">📷 Tap to upload a photo</div>
+          <div style="display:none;height:3px;background:linear-gradient(90deg,var(--sky-d),var(--sky-l));border-radius:2px" id="ul-photo-prog"></div>
+          <img id="ul-photo-preview" src="" alt="" style="display:none;max-width:100%;border-radius:8px;margin-top:8px;max-height:120px;object-fit:cover">
+        </div>
+        <input type="file" id="ul-file-input" accept="image/*" style="display:none" onchange="handleListingPhoto(event)">
+        <input type="hidden" id="ul-photo">
+        <small>Uploads directly to Supabase Storage — no URL needed</small>
+      </div>
+    </div>
+    <div class="mf"><button class="tb ghost" onclick="closeM('updateListingM')">Cancel</button><button class="tb primary" onclick="updateListing()">Update</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================ JAVASCRIPT
+     Load order: supabase helpers → state → auth → data → actions → ui
+============================================================ -->
+<script src="js/admin-supabase.js"></script>
+<script src="js/admin-state.js"></script>
+<script src="js/admin-auth.js"></script>
+<script src="js/admin-data.js"></script>
+<script src="js/admin-actions.js"></script>
+<script src="js/admin-ui.js"></script>
+
+</body>
+</html>

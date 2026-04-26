@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="NyumbaFind — Lilongwe's trusted house rental marketplace">
+<meta name="theme-color" content="#0A1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>NyumbaFind — Lilongwe House Rentals</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Stylesheets — edit each file independently -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+
+<!-- ============================================================ SYSTEM BARS -->
+<div id="offline-bar">📶 You're offline — showing cached listings</div>
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================ LANDING -->
+<div class="screen active fade-up" id="landing">
+  <div class="land-inner">
+    <div class="land-logo">🏠</div>
+    <div class="land-title">Nyumba<span>Find</span></div>
+    <p class="land-sub">Lilongwe's trusted rental marketplace</p>
+    <div class="land-free-badge">✨ Free to join — No signup fees</div>
+    <div class="role-grid">
+      <div class="role-card" onclick="goTo('tenant-auth')">
+        <div class="rc-icon">🔍</div>
+        <h3>Find a Home</h3>
+        <p>Browse verified rentals across 30+ Lilongwe areas</p>
+        <span class="free-tag">Free to join</span>
+      </div>
+      <div class="role-card" onclick="goTo('agent-auth')">
+        <div class="rc-icon">🏢</div>
+        <h3>List Property</h3>
+        <p>Reach thousands of tenants looking for homes</p>
+        <span class="monthly-tag">From K1,500/mo</span>
+      </div>
+    </div>
+    <p class="land-areas">Area 3 · 6 · 9 · 10 · 12 · 14 · 15 · 18 · 22 · 23 · 24 · 25 · 36 · 38 · 43 · 44 · 49 · 50 · 51 · Kawale 1 · Kawale 2 · Kaliyeka · Chilinde · Barracks · Biwi · Kaphiri · 6 Mile · Likuni · Chinsopo · Airwing</p>
+  </div>
+</div>
+
+<!-- ============================================================ TENANT AUTH -->
+<div class="screen" id="tenant-auth">
+  <div style="max-width:440px;width:100%;margin:auto;padding:32px 20px">
+    <button class="back-btn" onclick="goTo('landing')">← Back</button>
+    <div class="role-badge">🔍 Tenant Portal</div>
+    <h2 class="auth-title">Find Your Home</h2>
+    <p class="auth-sub">Create your free account to browse listings and contact agents</p>
+    <div class="free-notice"><span class="fn-icon">🎉</span><div><strong>Completely free to join!</strong> No signup fee. Browse listings instantly after registering.</div></div>
+    <div class="monthly-notice">
+      <h5>⭐ Optional Premium Plans</h5>
+      <div class="plan-mini">
+        <div class="plan-mini-item"><span class="pn">Basic</span><span class="pp">K300/month</span></div>
+        <div class="plan-mini-item"><span class="pn">Premium</span><span class="pp">K700/month</span></div>
+        <div class="plan-mini-item"><span class="pn">Family (3 accounts)</span><span class="pp">K1,000/month</span></div>
+      </div>
+      <p style="font-size:10px;color:var(--subtext);margin-top:8px">Free accounts can browse. Premium unlocks direct agent WhatsApp + new listing alerts.</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab(this,'ts','signin')">Sign In</button>
+      <button class="tab-btn" onclick="switchTab(this,'ts','signup')">Create Account</button>
+    </div>
+    <div id="ts-signin">
+      <div class="fg"><label>Email Address</label><input type="email" id="t-signin-email" placeholder="your@email.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="t-signin-pass" placeholder="Your password"></div>
+      <button class="pri-btn" onclick="tenantSignIn()" id="t-signin-btn">Sign In →</button>
+      <p style="text-align:center;margin-top:12px;font-size:12px;color:var(--subtext)">
+        <a onclick="forgotPassword('tenant')" style="color:var(--sky);cursor:pointer">Forgot password?</a>
+      </p>
+    </div>
+    <div id="ts-signup" style="display:none">
+      <div class="fg"><label>Full Name</label><input type="text" id="t-name" placeholder="e.g. John Banda"></div>
+      <div class="fg"><label>Email Address</label><input type="email" id="t-signup-email" placeholder="your@email.com"><small>Used to log in and receive notifications</small></div>
+      <div class="fg"><label>Phone / WhatsApp Number</label><input type="tel" id="t-phone" placeholder="0991 234 567"></div>
+      <div class="fg"><label>Password</label><input type="password" id="t-pass" placeholder="At least 6 characters"></div>
+      <div class="fg"><label>Confirm Password</label><input type="password" id="t-pass2" placeholder="Repeat password"></div>
+      <button class="pri-btn" onclick="tenantSignUp()" id="t-signup-btn">Create Free Account →</button>
+      <p class="terms-text">By registering you agree to our <a onclick="showModal('termsModal')">Terms of Service</a> and <a onclick="showModal('privacyModal')">Privacy Policy</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ AGENT AUTH -->
+<div class="screen" id="agent-auth">
+  <div style="max-width:440px;width:100%;margin:auto;padding:32px 20px">
+    <button class="back-btn" onclick="goTo('landing')">← Back</button>
+    <div class="role-badge">🏢 Agent Portal</div>
+    <h2 class="auth-title">List Properties</h2>
+    <p class="auth-sub">Create your free account — choose a subscription plan to activate listings</p>
+    <div class="free-notice"><span class="fn-icon">🎉</span><div><strong>Free to register!</strong> Choose your subscription plan after signing up.</div></div>
+    <div class="monthly-notice">
+      <h5>📦 Agent Subscription Plans</h5>
+      <div class="plan-mini">
+        <div class="plan-mini-item"><span class="pn">Starter — 5 listings</span><span class="pp">K1,500/mo</span></div>
+        <div class="plan-mini-item"><span class="pn">Pro — 25 listings</span><span class="pp">K4,000/mo</span></div>
+        <div class="plan-mini-item"><span class="pn">Agency — Unlimited</span><span class="pp">K10,000/mo</span></div>
+      </div>
+      <p style="font-size:10px;color:var(--subtext);margin-top:8px">30-day free trial included. Cancel anytime.</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab(this,'as','signin')">Sign In</button>
+      <button class="tab-btn" onclick="switchTab(this,'as','signup')">Create Account</button>
+    </div>
+    <div id="as-signin">
+      <div class="fg"><label>Email Address</label><input type="email" id="a-signin-email" placeholder="your@email.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="a-signin-pass" placeholder="Your password"></div>
+      <button class="pri-btn" onclick="agentSignIn()" id="a-signin-btn">Sign In →</button>
+      <p style="text-align:center;margin-top:12px;font-size:12px;color:var(--subtext)">
+        <a onclick="forgotPassword('agent')" style="color:var(--sky);cursor:pointer">Forgot password?</a>
+      </p>
+    </div>
+    <div id="as-signup" style="display:none">
+      <div class="fg"><label>Agency / Agent Name</label><input type="text" id="a-name" placeholder="e.g. Banda Properties"></div>
+      <div class="fg"><label>Email Address</label><input type="email" id="a-signup-email" placeholder="your@email.com"></div>
+      <div class="fg"><label>WhatsApp Number</label><input type="tel" id="a-wa" placeholder="0991 234 567"><small>Tenants will contact you here</small></div>
+      <div class="fg"><label>NRC Number</label><input type="text" id="a-nrc" placeholder="e.g. 123456/78/9"><small>Required for identity verification</small></div>
+      <div class="fg"><label>Password</label><input type="password" id="a-pass" placeholder="At least 6 characters"></div>
+      <div class="fg"><label>Confirm Password</label><input type="password" id="a-pass2" placeholder="Repeat password"></div>
+      <button class="pri-btn" onclick="agentSignUp()" id="a-signup-btn">Create Free Account →</button>
+      <p class="terms-text">By registering you agree to our <a onclick="showModal('termsModal')">Terms of Service</a> and <a onclick="showModal('privacyModal')">Privacy Policy</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ TENANT SEARCH -->
+<div class="screen" id="tenant-search">
+  <div class="app-header">
+    <div class="app-logo">Nyumba<span>Find</span></div>
+    <div class="hdr-right">
+      <div class="theme-toggle" onclick="toggleTheme()" id="theme-toggle-t">🌙</div>
+      <div class="user-pill" id="tenant-pill" onclick="showTenantMenu()">
+        <div class="avatar" id="t-avatar">T</div>
+        <span id="t-name-short">Me</span>
+      </div>
+    </div>
+  </div>
+  <div class="search-hero">
+    <div class="hero-top"><div><h2>Find Your<br>Next Home</h2><p>30+ areas across Lilongwe</p></div></div>
+    <select class="hero-select" id="f-area" onchange="applyFilters()"><option value="">📍 All Areas</option></select>
+    <div class="filter-row">
+      <select class="hero-select" id="f-budget" onchange="applyFilters()">
+        <option value="">💰 Any Budget</option>
+        <option value="20000-50000">K20k – K50k</option>
+        <option value="50000-100000">K50k – K100k</option>
+        <option value="100000-200000">K100k – K200k</option>
+        <option value="200000-500000">K200k – K500k</option>
+        <option value="500000-1500000">K500k – K1.5M</option>
+      </select>
+      <select class="hero-select" id="f-beds" onchange="applyFilters()">
+        <option value="">🛏 Any Bedrooms</option>
+        <option value="1">1 Bedroom</option><option value="2">2 Bedrooms</option>
+        <option value="3">3 Bedrooms</option><option value="4">4 Bedrooms</option>
+        <option value="5">5+ Bedrooms</option>
+      </select>
+    </div>
+    <div class="search-actions">
+      <button class="search-go" onclick="loadListings()">🔍 Search</button>
+      <button class="map-btn" onclick="showModal('mapModal')">🗺</button>
+      <button class="map-btn prem-map-btn" onclick="showModal('premModal')">⭐</button>
+    </div>
+  </div>
+  <div class="pills-bar" id="pills-bar"></div>
+  <div class="listings-section">
+    <div class="section-hdr">
+      <h3>Available Properties</h3>
+      <span class="count-badge" id="result-count">—</span>
+    </div>
+    <div id="listings-wrap"><div class="loading-wrap"><div class="spinner"></div><p>Loading listings…</p></div></div>
+  </div>
+</div>
+
+<!-- ============================================================ AGENT DASHBOARD -->
+<div class="screen" id="agent-dashboard">
+  <div class="app-header">
+    <div class="app-logo">Nyumba<span>Find</span></div>
+    <div class="hdr-right">
+      <div class="theme-toggle" onclick="toggleTheme()" id="theme-toggle-a">🌙</div>
+      <div class="user-pill" onclick="agentSignOut()">
+        <div class="avatar green">A</div>
+        <span id="a-name-short">Agent</span>
+      </div>
+    </div>
+  </div>
+  <div class="agent-hero">
+    <h2 id="agent-greeting">My Dashboard</h2>
+    <p id="agent-plan-label">Loading…</p>
+    <div class="stats-row">
+      <div class="stat-card"><div class="num" id="dash-listings">—</div><div class="lbl">Listings</div></div>
+      <div class="stat-card"><div class="num" id="dash-views">—</div><div class="lbl">Views</div></div>
+      <div class="stat-card"><div class="num" id="dash-enquiries">—</div><div class="lbl">Enquiries</div></div>
+    </div>
+    <button class="add-listing-btn" onclick="checkSubThenList()">＋ Add New Listing</button>
+  </div>
+  <div class="sub-banner">
+    <div class="sub-info"><h4 id="agent-sub-plan">Loading plan…</h4><p id="agent-sub-detail">—</p></div>
+    <button class="upgrade-btn" onclick="showModal('planModal')">Upgrade →</button>
+  </div>
+  <div id="sub-required-notice" class="sub-required" style="display:none">
+    <h4>⚡ Subscription Required to Post Listings</h4>
+    <p>Your account is active but you need a paid subscription. Your first 30 days are free — choose a plan to start.</p>
+    <button class="pri-btn" style="max-width:240px" onclick="showModal('planModal')">Choose a Plan →</button>
+  </div>
+  <div class="dash-body">
+    <div class="section-hdr" style="margin-bottom:14px">
+      <h3 style="font-family:var(--serif);font-size:20px;font-weight:700">My Listings</h3>
+      <span class="count-badge" id="agent-listing-count">0</span>
+    </div>
+    <div id="agent-listings-wrap"><div class="loading-wrap"><div class="spinner"></div><p>Loading…</p></div></div>
+    <div class="health-panel">
+      <h4>⚠️ Account Health</h4>
+      <div class="h-item"><div class="h-left"><div class="h-dot" id="hd-nrc"></div><span>NRC Verification</span></div><span id="hd-nrc-lbl" style="font-size:11px;font-weight:700"></span></div>
+      <div class="h-item"><div class="h-left"><div class="h-dot" id="hd-sub"></div><span>Subscription</span></div><span id="hd-sub-lbl" style="font-size:11px;font-weight:700"></span></div>
+      <div class="h-item"><div class="h-left"><div class="h-dot ok"></div><span>Supabase</span></div><span style="font-size:11px;font-weight:700;color:var(--moss)">✓ Connected</span></div>
+      <div class="h-item"><div class="h-left"><div class="h-dot warn"></div><span>Plan expiry</span></div><span style="font-size:11px;color:var(--subtext)" id="hd-expiry">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ PENDING SCREEN -->
+<div class="screen" id="pending-screen">
+  <div class="app-header"><div class="app-logo">Nyumba<span>Find</span></div></div>
+  <div class="status-screen">
+    <div class="si">✅</div>
+    <h3>Account Created!</h3>
+    <p>Check your email, click the confirmation link, then come back and sign in.</p>
+    <br>
+    <button class="pri-btn" style="max-width:280px" onclick="goTo('landing')">← Go to Home</button>
+  </div>
+</div>
+
+<!-- ============================================================ MODALS -->
+<!-- Listing Detail -->
+<div class="modal-overlay" id="listingDetailModal" onclick="closeModalOutside(event,'listingDetailModal')">
+  <div class="modal-sheet" style="padding-bottom:32px">
+    <div class="sheet-handle"></div>
+    <div id="detail-img" style="margin:-0px -0px 0;border-radius:14px 14px 0 0;overflow:hidden;position:relative;height:220px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:56px"><span>🏠</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 4px 6px">
+      <span id="detail-price" style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(--sky)"></span>
+      <span id="detail-area-badge" style="font-size:12px;font-weight:700;background:var(--sky-pale);color:var(--sky-deep);padding:5px 12px;border-radius:12px;border:1px solid var(--border2)"></span>
+    </div>
+    <h3 id="detail-title" style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:8px"></h3>
+    <div id="detail-tags" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px"></div>
+    <p id="detail-desc" style="font-size:13px;color:var(--subtext);line-height:1.6;margin-bottom:14px"></p>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);margin-bottom:14px">
+      <div id="detail-avatar" style="width:36px;height:36px;background:linear-gradient(135deg,var(--sky),var(--sky-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;flex-shrink:0">A</div>
+      <div><div id="detail-agent-name" style="font-size:13px;font-weight:700"></div><div id="detail-agent-badge" style="font-size:11px;color:var(--subtext)"></div></div>
+    </div>
+    <div id="detail-cta"></div>
+  </div>
+</div>
+
+<!-- Area Map -->
+<div class="modal-overlay" id="mapModal" onclick="closeModalOutside(event,'mapModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🗺 Lilongwe Areas</div>
+    <div class="sheet-sub">Tap a zone · Tap an area to filter results</div>
+    <div class="zone-grid" id="zone-grid"></div>
+    <div class="notice-box">💡 Areas marked 🔥 have the most live listings.</div>
+  </div>
+</div>
+
+<!-- Add Listing -->
+<div class="modal-overlay" id="addListingModal" onclick="closeModalOutside(event,'addListingModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📋 New Listing</div>
+    <div class="sheet-sub">All listings reviewed within 24 hours before going live</div>
+    <div class="notice-box" style="background:#FEF3C7;border-color:#FCD34D;color:#92400E">
+      <h5>⚠️ Requirements</h5>
+      <ul><li>Upload 3–8 clear photos (exterior + at least 1 interior)</li><li>Fake listings = permanent ban</li></ul>
+    </div>
+    <div class="upload-zone" onclick="document.getElementById('photo-input').click()">
+      <div class="uz-icon">📷</div>
+      <p><strong>Tap to upload photos</strong> (3–8 images)</p>
+      <div class="photo-rules">
+        <p>Required shots:</p>
+        <ul><li>🏠 Exterior / front</li><li>🛋 Living room</li><li>🛏 Bedroom</li><li>🍳 Kitchen</li><li>🚿 Bathroom</li><li>🌿 Compound</li></ul>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handlePhotos(event)">
+    </div>
+    <div class="photo-count-lbl" id="photo-count-lbl"></div>
+    <div class="img-previews" id="img-previews"></div>
+    <div class="fg"><label>Area / Location *</label><select id="l-area"><option value="">Select area…</option></select></div>
+    <div class="fg"><label>Monthly Rent (MK) *</label><input type="number" id="l-rent" placeholder="e.g. 150,000" min="20000" max="1500000"><small>K20,000 – K1,500,000</small></div>
+    <div class="fg"><label>Number of Bedrooms *</label>
+      <select id="l-beds"><option value="1">1 Bedroom</option><option value="2">2 Bedrooms</option><option value="3">3 Bedrooms</option><option value="4">4 Bedrooms</option><option value="5">5 Bedrooms</option><option value="6">6+ Bedrooms</option></select>
+    </div>
+    <div class="fg"><label>Brief Description</label>
+      <textarea id="l-desc" rows="3" placeholder="e.g. Spacious 3-bedroom with large compound and borehole water…" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);outline:none;resize:vertical;font-family:var(--sans);font-size:13px"></textarea>
+    </div>
+    <label style="font-size:11px;font-weight:700;display:block;margin-bottom:8px">House Features</label>
+    <div class="feat-grid" id="feat-grid"></div>
+    <label style="font-size:11px;font-weight:700;display:block;margin-bottom:6px">Listing Duration</label>
+    <div class="expiry-opts">
+      <div class="exp-opt" data-days="14" onclick="selExpiry(this)">14 days</div>
+      <div class="exp-opt sel" data-days="30" onclick="selExpiry(this)">30 days</div>
+      <div class="exp-opt" data-days="60" onclick="selExpiry(this)">60 days</div>
+    </div>
+    <div class="divider-line"></div>
+    <button class="pri-btn" onclick="submitListing()" id="submit-listing-btn">✅ Submit for Review</button>
+  </div>
+</div>
+
+<!-- Premium Modal -->
+<div class="modal-overlay" id="premModal" onclick="closeModalOutside(event,'premModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⭐ Tenant Premium</div>
+    <div class="sheet-sub">Unlock direct agent WhatsApp and get new listing alerts</div>
+    <div class="notice-box" style="background:linear-gradient(135deg,#0B1E13,#0E2008);border-color:rgba(37,211,102,.2);color:#90C090">
+      📲 <strong style="color:#25D366">WhatsApp alerts only</strong> — Notified when new matching listings are posted.
+    </div>
+    <div id="prem-plans"></div>
+    <div class="mpamba-box">
+      <h4>📱 Pay via TNM Mpamba</h4>
+      <p>Till Number: <span class="till" id="premium-till">—</span><br>Reference: Your phone number<br>Then WhatsApp us to confirm</p>
+    </div>
+    <button class="pri-btn" onclick="activatePremium()">Activate Premium →</button>
+  </div>
+</div>
+
+<!-- Plan Modal (agents) -->
+<div class="modal-overlay" id="planModal" onclick="closeModalOutside(event,'planModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📦 Choose Your Plan</div>
+    <div class="sheet-sub">First 30 days free · Cancel anytime</div>
+    <div id="plan-cards"></div>
+    <div class="mpamba-box">
+      <h4>📱 How to Pay</h4>
+      <p>Pay via TNM Mpamba:<br>Till Number: <span class="till" id="agent-till">—</span><br>Reference: Your phone number<br>WhatsApp us your receipt and plan choice</p>
+    </div>
+    <button class="pri-btn" onclick="openWhatsAppPlan()">📲 Pay & Activate Selected Plan →</button>
+  </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal-overlay" id="termsModal" onclick="closeModalOutside(event,'termsModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Terms of Service</div>
+    <div id="terms-content" style="font-size:12px;color:var(--subtext);line-height:1.8"></div>
+    <div class="divider-line"></div>
+    <button class="pri-btn" onclick="closeModal('termsModal')">I Understand</button>
+  </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal-overlay" id="privacyModal" onclick="closeModalOutside(event,'privacyModal')">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Privacy Policy</div>
+    <div id="privacy-content" style="font-size:12px;color:var(--subtext);line-height:1.8"></div>
+    <div class="divider-line"></div>
+    <button class="pri-btn" onclick="closeModal('privacyModal')">Close</button>
+  </div>
+</div>
+
+<!-- ============================================================ JAVASCRIPT
+     Load order matters — each file depends on the ones above it.
+     config → supabase → state → utils → init → auth → features
+============================================================ -->
+<script src="js/config.js"></script>    <!-- SB_URL, SB_ANON, CONFIG constants -->
+<script src="js/supabase.js"></script>  <!-- safeJson + SB.select/insert/update/auth/upload -->
+<script src="js/state.js"></script>     <!-- Global state vars + AREAS/ZONES/FEATURES/PLANS -->
+<script src="js/utils.js"></script>     <!-- theme, modals, navigation, toast, normaliseWA, fmtR -->
+<script src="js/ui.js"></script>        <!-- filters, pills, area selects, zone map, plan builders -->
+<script src="js/listings.js"></script>  <!-- loadListings, renderListings, submitListing, detail modal -->
+<script src="js/plans.js"></script>     <!-- plan selection, photo upload, resetListingForm -->
+<script src="js/dashboards.js"></script><!-- enterTenantDashboard, enterAgentDashboard -->
+<script src="js/auth.js"></script>      <!-- restoreSession, signIn, signUp, signOut, forgotPassword -->
+<script src="js/init.js"></script>      <!-- DOMContentLoaded bootstrap — must load LAST -->
+
+</body>
+</html>

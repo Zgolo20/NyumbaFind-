@@ -1,0 +1,19 @@
+# ============================================================
+#  NyumbaFind — .gitignore
+# ============================================================
+
+# CONFIG — contains real Supabase URL, anon key, WhatsApp number
+# NEVER commit this. Use config.example.js as the template.
+js/config.js
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+
+# Logs
+*.log
